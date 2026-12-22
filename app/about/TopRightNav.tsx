@@ -12,9 +12,11 @@ type NavItem = {
 type Props = {
   items: readonly NavItem[];
   className?: string;
+  /** Lets the page run its own exit animation before navigating. */
+  onItemClick?: (item: NavItem, event: React.MouseEvent<HTMLAnchorElement>) => void;
 };
 
-export default function TopRightNav({ items, className = "" }: Props) {
+export default function TopRightNav({ items, className = "", onItemClick }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const rowRefs = useRef<Array<HTMLDivElement | null>>([]);
 
@@ -93,6 +95,7 @@ export default function TopRightNav({ items, className = "" }: Props) {
             >
               <Link
                 href={item.href}
+                onClick={onItemClick ? (event) => onItemClick(item, event) : undefined}
                 className={`inline-block transform-gpu text-right text-[0.62rem] font-medium uppercase leading-none tracking-[-0.035em] sm:text-xs md:text-sm ${
                   item.active
                     ? "font-semibold text-black"

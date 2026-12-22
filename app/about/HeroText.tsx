@@ -16,6 +16,8 @@ type Props = {
   /** Fires once ~halfway through the letter reveal (total span = stagger×(n−1) + duration). */
   onIntroMidpoint?: () => void;
   onIntroComplete?: () => void;
+  /** Turns the hover shader off (e.g. while the page's exit animation runs). */
+  suspendShader?: boolean;
 };
 
 export default function HeroText({
@@ -23,6 +25,7 @@ export default function HeroText({
   holdForIntro = false,
   onIntroMidpoint,
   onIntroComplete,
+  suspendShader = false,
 }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const h1Ref = useRef<HTMLHeadingElement>(null);
@@ -121,8 +124,8 @@ export default function HeroText({
     <div ref={wrapRef} className="relative shrink-0 cursor-default">
       <h1
         ref={h1Ref}
-        className="px-4 font-semibold uppercase tracking-[-0.055em] text-black
-                   text-4xl sm:px-6 sm:text-5xl md:px-8 md:text-6xl lg:px-10 lg:text-8xl xl:text-8xl 2xl:text-[12rem]"
+        className="whitespace-nowrap px-4 font-semibold uppercase tracking-[-0.055em] text-black
+                   text-4xl sm:px-6 sm:text-5xl md:px-8 md:text-6xl lg:px-10 lg:text-8xl xl:text-8xl 2xl:text-[min(12rem,calc((100vw-6rem)/8.6))]"
         style={{ lineHeight: 0.80 }}
       >
         {HERO_TEXT.split("").map((char, i) => (
@@ -139,9 +142,9 @@ export default function HeroText({
       </h1>
       <PixelShaderOverlay
         targetRef={h1Ref as RefObject<HTMLElement>}
-        displayText={HERO_TEXT}
-        enabled={shaderEnabled}
-        domCharSelector=".char-inner"
+        enabled={shaderEnabled && !suspendShader}
+        charSelector=".char-inner"
+        stretch
       />
     </div>
   );

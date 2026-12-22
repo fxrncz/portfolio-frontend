@@ -1,4 +1,9 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+/* Short viewports (landscape phones): `short:` utilities tighten layouts that
+   would otherwise overlap when there is little vertical room. */
+@custom-variant short (@media (max-height: 30rem));
 
 :root {
   --background: #ffffff;
@@ -43,4 +48,45 @@ html.gallery-scroll *::-webkit-scrollbar {
   width: 0;
   height: 0;
   display: none !important;
+}
+
+/* Résumé "Save as PDF": print the settled page, without the motion states. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .resume-root [data-reveal],
+  .resume-root [data-exit],
+  .resume-root .intro-rise,
+  .resume-root .res-char,
+  .resume-root .lit-word,
+  .resume-root [data-line] {
+    transform: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    clip-path: none !important;
+  }
+  .resume-root canvas {
+    display: none !important;
+  }
+  /* The pixel shader hides the DOM letters while it draws them. */
+  .resume-root h1 {
+    font-size: 44pt !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+  .resume-root article,
+  .resume-root [data-skill-row],
+  .resume-root li {
+    break-inside: avoid;
+  }
+}
+
+/* "Talk with me" typing indicator */
+@keyframes talk-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-3px); opacity: 1; }
 }
