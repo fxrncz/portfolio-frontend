@@ -147,3 +147,10 @@ The site is an editorial black/white Next.js 16 (App Router) + Tailwind v4 portf
 - The "F" mark: black square, geometric F whose middle bar is a detached dash (the headline "—"). `app/components/Logo.tsx` (`inverted` for use on black), `app/icon.svg`, `app/favicon.ico` (16/32/48), `app/apple-icon.png` (180). Next's image pipeline rejects ICO entries that aren't RGBA PNGs: render via canvas `getImageData` and write RGBA PNGs, not plain screenshots.
 - Home shows it (inverted) beside "Francis Sua Oliver" in the top row, inside the same `.top-rise` mask so it enters and exits with the name.
 - Root layout metadata is the default title ("Francis Oliver — Full-Stack Developer") for pages without their own (Home is a client page).
+
+## About social links: pixel bubble (`app/about/PixelBubble.tsx`)
+- Hovering INSTAGRAM / GITHUB / LINKEDIN (fine pointers only) raises a black pixel box with a stepped tail, anchored at the cursor and trailing it (`quickTo`, leans with speed, settles upright 70ms after the pointer stops). White 2px frame + hard 6px pixel shadow so it reads over the black TALK button.
+- Icons are 11×11 pixel art (`ART`): a heart ("like"), a smiley (alt frame = wink), a person (alt frame = nod). Rendered as SVG rects, `shapeRendering="crispEdges"`.
+- Enter: box grows with `steps(5)`, icon renders pixel by pixel from the centre out (+ grain), one-frame 1.12 snap. Switch: old icon dissolves (random), box hops one step, new icon renders. Leave: pixels blink out randomly, box shrinks `steps(4)`. Idle: heart double-beat (`steps(1)` scale 1.09), wink/nod by swapping to the alt frame.
+- Leaving waits 110ms (`hideRef`), so crossing the gap between links swaps the icon in the same box. `hide(true)` skips the wait (click, page exit).
+- GSAP writes SVG `<g>` transforms to the `transform` attribute, not `style`: probe that when testing.

@@ -16,6 +16,7 @@ import HeroText from "./HeroText";
 import { finishHistoryExit, useHistoryExit } from "@/lib/useHistoryExit";
 import TalkButton from "./TalkButton";
 import type { ContactHandle } from "./ContactSheet";
+import PixelBubble, { type BubbleHandle } from "./PixelBubble";
 import TopRightNav from "./TopRightNav";
 import {
   COVERED_INTRO,
@@ -37,9 +38,9 @@ const INTRO =
 const INTRO_WORDS = INTRO.split(" ");
 
 const SOCIAL_LINKS = [
-  { label: "INSTAGRAM", href: "https://www.instagram.com/il.ahown/" },
-  { label: "GITHUB", href: "https://github.com/fxrncz" },
-  { label: "LINKEDIN", href: "https://www.linkedin.com/in/fxrncz/" },
+  { label: "INSTAGRAM", href: "https://www.instagram.com/il.ahown/", bubble: "instagram" },
+  { label: "GITHUB", href: "https://github.com/fxrncz", bubble: "github" },
+  { label: "LINKEDIN", href: "https://www.linkedin.com/in/fxrncz/", bubble: "linkedin" },
 ] as const;
 
 const PROFILE_PHOTOS = [
@@ -82,6 +83,7 @@ export default function AboutPageClient() {
   const gridRef = useRef<HTMLDivElement>(null);
   const talkBtnRef = useRef<HTMLDivElement>(null);
   const talkRef = useRef<ContactHandle>(null);
+  const bubbleRef = useRef<BubbleHandle>(null);
   const socialsRef = useRef<HTMLDivElement>(null);
 
   // Set by the landing page and the Gallery: play the full bar-fill intro.
@@ -316,6 +318,7 @@ export default function AboutPageClient() {
     if (exitingRef.current) return;
     exitingRef.current = true;
     talkRef.current?.dismiss();
+    bubbleRef.current?.hide(true);
     const go = () => (viaHistory ? finishHistoryExit() : router.push(href));
     setExiting(true); // also hands the hero heading back from the shader to the DOM
     router.prefetch(href);
@@ -610,7 +613,7 @@ export default function AboutPageClient() {
                 ref={socialsRef}
                 className="flex flex-wrap gap-3 sm:mt-auto sm:gap-4 xl:gap-6"
               >
-                {SOCIAL_LINKS.map(({ label, href }) => (
+                {SOCIAL_LINKS.map(({ label, href, bubble }) => (
                   <span
                     key={label}
                     className="social-outer inline-block"
@@ -620,6 +623,11 @@ export default function AboutPageClient() {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onPointerEnter={(e) => {
+                        if (e.pointerType === "mouse") bubbleRef.current?.show(bubble, e.clientX, e.clientY);
+                      }}
+                      onPointerLeave={() => bubbleRef.current?.hide()}
+                      onClick={() => bubbleRef.current?.hide(true)}
                       className="social-inner relative inline-block text-[0.65rem] font-medium uppercase tracking-tight text-black sm:text-xs xl:text-sm after:absolute after:left-0 after:top-[calc(100%+2px)] after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-black after:transition-transform after:duration-300 after:ease-out hover:after:origin-left hover:after:scale-x-100"
                     >
                       {label}
@@ -633,6 +641,7 @@ export default function AboutPageClient() {
       </div>
 
       <div className="min-h-8 flex-1" />
+      <PixelBubble ref={bubbleRef} />
 
       <div ref={heroWrapRef} className="shrink-0">
         <HeroText
