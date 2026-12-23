@@ -189,6 +189,10 @@ export default function Home() {
         gsap.set(chars, { yPercent: 115 });
         gsap.set(bits, { yPercent: 140 });
         if (line) gsap.set(line, { scaleX: 0 });
+        // Everything is in its start pose: now the loader may show (the server
+        // renders it hidden, see its style below).
+        gsap.set(loader, { visibility: "visible" });
+        tl.fromTo(q("[data-load-track]", loader), { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" }, 0);
 
         const runFor = reduce ? 0.5 : 1.7;
         tl.to(bits, { yPercent: 0, duration: 0.8, stagger: 0.06, ease: "expo.out" }, 0.1)
@@ -536,7 +540,10 @@ export default function Home() {
           className="absolute inset-0 bg-black text-white"
           style={{ clipPath: SEAM_CLIP, "--r": 0 } as React.CSSProperties}
         >
-          <div ref={loaderRef} className={`absolute inset-0 ${PAD}`}>
+          {/* Hidden until the intro starts. Otherwise the server HTML shows the
+              finished name and "000" until hydration, then they vanish and
+              animate in: a visible glitch on the first visit. */}
+          <div ref={loaderRef} className={`absolute inset-0 ${PAD}`} style={{ visibility: "hidden" }}>
             <div className={`flex justify-between pt-4 text-white/50 sm:pt-6 ${LABEL}`}>
               <span className={MASK}>
                 <span className="load-rise inline-block">Portfolio ©2026</span>
@@ -562,7 +569,7 @@ export default function Home() {
             </p>
 
             <div className={`absolute inset-x-0 bottom-0 ${PAD} pb-4 sm:pb-6`}>
-              <div className="relative mb-4 h-px bg-white/15 sm:mb-5">
+              <div data-load-track className="relative mb-4 h-px bg-white/15 sm:mb-5">
                 <div data-load-line className="absolute inset-0 origin-left bg-white" />
               </div>
               <div className="flex items-end justify-between gap-6">

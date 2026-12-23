@@ -13,6 +13,16 @@ export type PreviewHandle = {
   hide: () => void;
 };
 
+/** Black border around the cover, in px (matches the frame's `p-2.5`). */
+const FRAME_PAD = 10;
+
+/**
+ * Frame size before the first hover. The frame is invisible then, but its covers
+ * load ahead of time, so it needs a real box: at 0×0 next/image warns that each
+ * `fill` image has no height. `show()` sets the exact size before revealing it.
+ */
+const INITIAL_FRAME = { width: 460 + FRAME_PAD * 2, height: 288 + FRAME_PAD * 2 };
+
 /**
  * Index hover preview (fine pointers only). A black frame trails the cursor,
  * tilting with its speed. Switching projects wipes the new cover up from the
@@ -37,6 +47,12 @@ export default function HoverPreview({ ref }: { ref?: Ref<PreviewHandle> }) {
       window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!state.current.enabled) return;
+
+    // The covers are fully clipped, so lazy loading would wait for the first
+    // hover and flash an empty frame. Load them now, only where they're used.
+    root.querySelectorAll("img").forEach((img) => {
+      img.loading = "eager";
+    });
 
     gsap.set(root, { autoAlpha: 0, scale: 0.85 });
     const x = gsap.quickTo(root, "x", { duration: 0.65, ease: "power3" });
@@ -79,7 +95,7 @@ export default function HoverPreview({ ref }: { ref?: Ref<PreviewHandle> }) {
       const cover = project.images[0];
       const w = project.device === "phone" ? Math.min(vw * 0.13, 190) : Math.min(vw * 0.3, 460);
       const h = (w * cover.height) / cover.width;
-      const pad = 10;
+      const pad = FRAME_PAD;
       if (!s.visible) {
         gsap.set(frame, { width: w + pad * 2, height: h + pad * 2 });
         const fw = w + pad * 2;
@@ -140,7 +156,7 @@ export default function HoverPreview({ ref }: { ref?: Ref<PreviewHandle> }) {
       aria-hidden
       className="pointer-events-none fixed left-0 top-0 z-50 hidden opacity-0 [@media(hover:hover)_and_(pointer:fine)]:block"
     >
-      <div ref={frameRef} className="relative bg-black p-2.5" style={{ width: 0, height: 0 }}>
+      <div ref={frameRef} className="relative bg-black p-2.5" style={INITIAL_FRAME}>
         <div className="relative h-full w-full overflow-hidden">
           {ALL_PROJECTS.map((p) => (
             <div
